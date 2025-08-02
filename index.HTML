@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>หมูออมเงิน</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #FFF5F7;
+        }
+        .piggy-bank {
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        .tab-active {
+            border-bottom: 3px solid #F472B6;
+            color: #F472B6;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-lg">
+        <!-- Header -->
+        <header class="bg-pink-100 p-4 flex items-center justify-between rounded-b-3xl shadow-sm">
+            <div class="flex items-center">
+                <svg class="piggy-bank w-12 h-12 text-pink-500" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M15.5,11.5c0,0.83-0.67,1.5-1.5,1.5s-1.5-0.67-1.5-1.5s0.67-1.5,1.5-1.5S15.5,10.67,15.5,11.5z M19.5,12c0-0.03,0-0.05,0-0.08 c-0.02-0.19-0.09-0.35-0.21-0.5l-1.78-2.22C15.93,8.07,14.17,7,12,7C9.47,7,7.4,8.44,6.47,10.5H4v3h2.06C6.02,13.66,6,13.83,6,14 c0,0.17,0.02,0.34,0.06,0.5H4v3h2.4c1.13,1.77,3.11,3,5.6,3c3.87,0,7-3.13,7-7C19,12.33,18.99,12.17,18.95,12H19.5z M12,17 c-1.65,0-3-1.35-3-3s1.35-3,3-3s3,1.35,3,3S13.65,17,12,17z"/>
+                </svg>
+                <h1 class="text-xl font-bold ml-2 text-pink-600">หมูออมเงิน</h1>
+            </div>
+            <div class="text-right">
+                <p class="text-sm text-pink-700">ยอดคงเหลือ</p>
+                <p class="text-xl font-bold text-pink-700" id="total-balance">฿0.00</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="p-4">
+            <!-- Tabs -->
+            <div class="flex border-b mb-4">
+                <button id="tab-transactions" class="flex-1 py-2 text-center tab-active">รายการ</button>
+                <button id="tab-summary" class="flex-1 py-2 text-center text-gray-500">สรุปรายเดือน</button>
+            </div>
+
+            <!-- Transactions Tab -->
+            <div id="transactions-content" class="mb-16">
+                <!-- Add Transaction Form -->
+                <div class="bg-pink-50 p-4 rounded-lg mb-4 shadow-sm">
+                    <h2 class="text-lg font-semibold text-pink-700 mb-2">เพิ่มรายการใหม่</h2>
+                    <form id="transaction-form" class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">รายละเอียด</label>
+                            <input type="text" id="description" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">จำนวนเงิน (บาท)</label>
+                            <input type="number" id="amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">วันที่</label>
+                            <input type="date" id="date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border" required>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button type="button" id="income-btn" class="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-md">
+                                รายรับ
+                            </button>
+                            <button type="button" id="expense-btn" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-md">
+                                รายจ่าย
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Transaction List -->
+                <div>
+                    <h2 class="text-lg font-semibold text-pink-700 mb-2">รายการล่าสุด</h2>
+                    <div id="transaction-list" class="space-y-2">
+                        <!-- Transactions will be added here -->
+                        <div class="text-center text-gray-500 py-4">ยังไม่มีรายการ</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Tab -->
+            <div id="summary-content" class="hidden mb-16">
+                <div class="bg-pink-50 p-4 rounded-lg mb-4 shadow-sm">
+                    <h2 class="text-lg font-semibold text-pink-700 mb-2">สรุปรายเดือน</h2>
+                    <div class="flex mb-4">
+                        <select id="summary-month" class="flex-1 p-2 border rounded-l-md">
+                            <option value="0">มกราคม</option>
+                            <option value="1">กุมภาพันธ์</option>
+                            <option value="2">มีนาคม</option>
+                            <option value="3">เมษายน</option>
+                            <option value="4">พฤษภาคม</option>
+                            <option value="5">มิถุนายน</option>
+                            <option value="6">กรกฎาคม</option>
+                            <option value="7">สิงหาคม</option>
+                            <option value="8">กันยายน</option>
+                            <option value="9">ตุลาคม</option>
+                            <option value="10">พฤศจิกายน</option>
+                            <option value="11">ธันวาคม</option>
+                        </select>
+                        <select id="summary-year" class="flex-1 p-2 border rounded-r-md">
+                            <!-- Years will be added dynamically -->
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div class="bg-green-100 p-3 rounded-lg">
+                            <p class="text-sm text-green-700">รายรับทั้งหมด</p>
+                            <p id="monthly-income" class="text-xl font-bold text-green-700">฿0.00</p>
+                        </div>
+                        <div class="bg-red-100 p-3 rounded-lg">
+                            <p class="text-sm text-red-700">รายจ่ายทั้งหมด</p>
+                            <p id="monthly-expense" class="text-xl font-bold text-red-700">฿0.00</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-100 p-3 rounded-lg">
+                        <p class="text-sm text-blue-700">คงเหลือ</p>
+                        <p id="monthly-balance" class="text-xl font-bold text-blue-700">฿0.00</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h2 class="text-lg font-semibold text-pink-700 mb-2">รายการในเดือนนี้</h2>
+                    <div id="monthly-transaction-list" class="space-y-2">
+                        <!-- Monthly transactions will be added here -->
+                        <div class="text-center text-gray-500 py-4">ยังไม่มีรายการในเดือนนี้</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer Navigation -->
+        <footer class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg">
+            <div class="max-w-md mx-auto flex justify-around">
+                <button id="home-btn" class="flex flex-col items-center p-3 text-pink-600">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                    </svg>
+                    <span class="text-xs">หน้าหลัก</span>
+                </button>
+                <button id="stats-btn" class="flex flex-col items-center p-3 text-gray-500">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"></path>
+                        <path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z"></path>
+                    </svg>
+                    <span class="text-xs">สถิติ</span>
+                </button>
+                <button id="settings-btn" class="flex flex-col items-center p-3 text-gray-500">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span class="text-xs">ตั้งค่า</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize data
+        let transactions = JSON.parse(localStorage.getItem('piggyTransactions')) || [];
+        let totalBalance = 0;
+
+        // Set today's date as default
+        document.getElementById('date').valueAsDate = new Date();
+        
+        // Initialize year dropdown
+        const currentYear = new Date().getFullYear();
+        const summaryYearSelect = document.getElementById('summary-year');
+        for (let year = currentYear - 5; year <= currentYear + 5; year++) {
+            const option = document.createElement('option');
+            option.value = year;
+            option.textContent = year;
+            if (year === currentYear) {
+                option.selected = true;
+            }
+            summaryYearSelect.appendChild(option);
+        }
+
+        // Set current month as default
+        document.getElementById('summary-month').value = new Date().getMonth();
+
+        // Tab switching
+        document.getElementById('tab-transactions').addEventListener('click', () => {
+            document.getElementById('tab-transactions').classList.add('tab-active');
+            document.getElementById('tab-summary').classList.remove('tab-active');
+            document.getElementById('transactions-content').classList.remove('hidden');
+            document.getElementById('summary-content').classList.add('hidden');
+        });
+
+        document.getElementById('tab-summary').addEventListener('click', () => {
+            document.getElementById('tab-summary').classList.add('tab-active');
+            document.getElementById('tab-transactions').classList.remove('tab-active');
+            document.getElementById('summary-content').classList.remove('hidden');
+            document.getElementById('transactions-content').classList.add('hidden');
+            updateMonthlySummary();
+        });
+
+        // Footer navigation
+        document.getElementById('home-btn').addEventListener('click', () => {
+            document.getElementById('tab-transactions').click();
+        });
+
+        document.getElementById('stats-btn').addEventListener('click', () => {
+            document.getElementById('tab-summary').click();
+        });
+
+        // Add transaction buttons
+        document.getElementById('income-btn').addEventListener('click', () => {
+            addTransaction('income');
+        });
+
+        document.getElementById('expense-btn').addEventListener('click', () => {
+            addTransaction('expense');
+        });
+
+        // Month and year change event
+        document.getElementById('summary-month').addEventListener('change', updateMonthlySummary);
+        document.getElementById('summary-year').addEventListener('change', updateMonthlySummary);
+
+        // Add transaction function
+        function addTransaction(type) {
+            const description = document.getElementById('description').value.trim();
+            const amount = parseFloat(document.getElementById('amount').value);
+            const date = document.getElementById('date').value;
+
+            if (!description || isNaN(amount) || amount <= 0 || !date) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+                return;
+            }
+
+            const transaction = {
+                id: Date.now(),
+                description,
+                amount,
+                type,
+                date
+            };
+
+            transactions.push(transaction);
+            saveTransactions();
+            updateTransactionList();
+            updateBalance();
+
+            // Reset form
+            document.getElementById('description').value = '';
+            document.getElementById('amount').value = '';
+            document.getElementById('date').valueAsDate = new Date();
+        }
+
+        // Save transactions to localStorage
+        function saveTransactions() {
+            localStorage.setItem('piggyTransactions', JSON.stringify(transactions));
+        }
+
+        // Update transaction list
+        function updateTransactionList() {
+            const transactionList = document.getElementById('transaction-list');
+            transactionList.innerHTML = '';
+
+            if (transactions.length === 0) {
+                transactionList.innerHTML = '<div class="text-center text-gray-500 py-4">ยังไม่มีรายการ</div>';
+                return;
+            }
+
+            // Sort transactions by date (newest first)
+            const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sortedTransactions.forEach(transaction => {
+                const transactionEl = document.createElement('div');
+                transactionEl.className = `p-3 rounded-lg shadow-sm flex justify-between items-center ${
+                    transaction.type === 'income' ? 'bg-green-50' : 'bg-red-50'
+                }`;
+
+                const dateObj = new Date(transaction.date);
+                const formattedDate = `${dateObj.getDate()}/${dateObj.getMonth() + 1}/${dateObj.getFullYear()}`;
+
+                transactionEl.innerHTML = `
+                    <div>
+                        <p class="font-medium">${transaction.description}</p>
+                        <p class="text-xs text-gray-500">${formattedDate}</p>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="${transaction.type === 'income' ? 'text-green-600' : 'text-red-600'} font-bold">
+                            ${transaction.type === 'income' ? '+' : '-'}฿${transaction.amount.toFixed(2)}
+                        </span>
+                        <button class="ml-2 text-gray-400 hover:text-red-500" onclick="deleteTransaction(${transaction.id})">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+
+                transactionList.appendChild(transactionEl);
+            });
+        }
+
+        // Delete transaction
+        function deleteTransaction(id) {
+            if (confirm('คุณต้องการลบรายการนี้ใช่หรือไม่?')) {
+                transactions = transactions.filter(transaction => transaction.id !== id);
+                saveTransactions();
+                updateTransactionList();
+                updateBalance();
+                updateMonthlySummary();
+            }
+        }
+
+        // Update total balance
+        function updateBalance() {
+            totalBalance = transactions.reduce((total, transaction) => {
+                if (transaction.type === 'income') {
+                    return total + transaction.amount;
+                } else {
+                    return total - transaction.amount;
+                }
+            }, 0);
+
+            document.getElementById('total-balance').textContent = `฿${totalBalance.toFixed(2)}`;
+        }
+
+        // Update monthly summary
+        function updateMonthlySummary() {
+            const selectedMonth = parseInt(document.getElementById('summary-month').value);
+            const selectedYear = parseInt(document.getElementById('summary-year').value);
+            
+            // Filter transactions for the selected month and year
+            const monthlyTransactions = transactions.filter(transaction => {
+                const transactionDate = new Date(transaction.date);
+                return transactionDate.getMonth() === selectedMonth && 
+                       transactionDate.getFullYear() === selectedYear;
+            });
+            
+            // Calculate monthly income and expense
+            let monthlyIncome = 0;
+            let monthlyExpense = 0;
+            
+            monthlyTransactions.forEach(transaction => {
+                if (transaction.type === 'income') {
+                    monthlyIncome += transaction.amount;
+                } else {
+                    monthlyExpense += transaction.amount;
+                }
+            });
+            
+            const monthlyBalance = monthlyIncome - monthlyExpense;
+            
+            // Update summary display
+            document.getElementById('monthly-income').textContent = `฿${monthlyIncome.toFixed(2)}`;
+            document.getElementById('monthly-expense').textContent = `฿${monthlyExpense.toFixed(2)}`;
+            document.getElementById('monthly-balance').textContent = `฿${monthlyBalance.toFixed(2)}`;
+            
+            // Update monthly transaction list
+            const monthlyTransactionList = document.getElementById('monthly-transaction-list');
+            monthlyTransactionList.innerHTML = '';
+            
+            if (monthlyTransactions.length === 0) {
+                monthlyTransactionList.innerHTML = '<div class="text-center text-gray-500 py-4">ยังไม่มีรายการในเดือนนี้</div>';
+                return;
+            }
+            
+            // Sort transactions by date (newest first)
+            const sortedMonthlyTransactions = [...monthlyTransactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedMonthlyTransactions.forEach(transaction => {
+                const transactionEl = document.createElement('div');
+                transactionEl.className = `p-3 rounded-lg shadow-sm flex justify-between items-center ${
+                    transaction.type === 'income' ? 'bg-green-50' : 'bg-red-50'
+                }`;
+
+                const dateObj = new Date(transaction.date);
+                const formattedDate = `${dateObj.getDate()}/${dateObj.getMonth() + 1}/${dateObj.getFullYear()}`;
+
+                transactionEl.innerHTML = `
+                    <div>
+                        <p class="font-medium">${transaction.description}</p>
+                        <p class="text-xs text-gray-500">${formattedDate}</p>
+                    </div>
+                    <div>
+                        <span class="${transaction.type === 'income' ? 'text-green-600' : 'text-red-600'} font-bold">
+                            ${transaction.type === 'income' ? '+' : '-'}฿${transaction.amount.toFixed(2)}
+                        </span>
+                    </div>
+                `;
+
+                monthlyTransactionList.appendChild(transactionEl);
+            });
+        }
+
+        // Initialize app
+        updateTransactionList();
+        updateBalance();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'968e92aba25ea8c0',t:'MTc1NDE0ODE2OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
